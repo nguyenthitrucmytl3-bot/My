@@ -1,0 +1,6 @@
+{
+  "name": "SOULESS Atelier AI",
+  "description": "Trợ lý Tư vấn Phong cách, Chuyên gia Chọn Size Boxy và Chăm sóc Khách hàng chính thức của thương hiệu streetwear Việt Nam SOULESS®.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
