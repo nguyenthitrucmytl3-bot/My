@@ -164,7 +164,8 @@ export default function App() {
       image: options?.image,
       context: options?.context ?? currentAiContext,
     });
-    const el = document.getElementById('atelier-ai');
+    const targetId = window.innerWidth < 1024 ? 'atelier-chat' : 'atelier-ai';
+    const el = document.getElementById(targetId);
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 

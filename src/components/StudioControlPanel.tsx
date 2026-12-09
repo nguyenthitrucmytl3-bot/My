@@ -202,28 +202,40 @@ export function StudioControlPanel({
         })}
       </div>
 
-      {/* TAB 4: MIX & MATCH STUDIO — PHỐI ĐỒ THỰC TẾ (STYLIST) */}
+      {/* TAB 4: MIX & MATCH STUDIO — ĐƠN GIẢN, CHỌN NHANH TRONG 5 GIÂY */}
       {activeTab === 'stylist' && (
-        <div className="flex-1 flex flex-col min-h-0">
+        <div className="flex-1 flex flex-col justify-between min-h-0">
           <div className="flex-1 overflow-y-auto p-5 space-y-5">
-            <div>
-              <p className="text-[11.5px] font-mono text-[#B91C1C] font-semibold mb-1">
-                MIX & MATCH STUDIO · PHỐI ĐỒ TRONG 5 GIÂY
-              </p>
-              <h2 className="font-display text-[19px] font-bold text-[#111111] leading-snug">
-                Phối Đồ Thực Tế Cùng SOULESS
-              </h2>
-              <p className="text-[13px] text-[#5C5C57] mt-1 leading-relaxed">
-                Chọn mẫu áo tâm điểm, bối cảnh mặc hoặc tải ảnh quần/giày/áo khoác có sẵn để AI tạo 3 công thức chuẩn tỉ lệ Boxy 250GSM.
-              </p>
+            <div className="flex items-baseline justify-between gap-2">
+              <div>
+                <h2 className="font-display text-[18px] font-bold text-[#111111]">
+                  Phối Đồ Thực Tế
+                </h2>
+                <p className="text-[12.5px] text-[#5C5C57] mt-0.5">
+                  Chọn 3 mục bên dưới hoặc tải ảnh đồ có sẵn.
+                </p>
+              </div>
+              <span className="text-[11.5px] font-mono text-[#5C5C57] whitespace-nowrap shrink-0">
+                3 công thức · 5s
+              </span>
             </div>
 
-            {/* 1. Centerpiece Tee */}
+            {/* 1. Chọn áo — Compact 5-button row + 1-line active summary */}
             <div className="space-y-2">
-              <label className="block text-[12.5px] font-semibold text-[#111111]">
-                1. Chọn mẫu áo SOULESS làm tâm điểm
-              </label>
-              <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[12.5px]">
+                <span className="font-semibold text-[#111111]">1. Chọn mẫu áo</span>
+                <span className="font-mono text-[12px] text-[#5C5C57] tabular-nums">
+                  {selectedCenterpiece === 'AUTO_VISION'
+                    ? 'AI tự chọn theo ảnh'
+                    : formatVnd(
+                        MIX_MATCH_CENTERPIECES.find(
+                          (c) => c.code === selectedCenterpiece
+                        )?.price ?? 420000
+                      )}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-5 gap-1.5">
                 {MIX_MATCH_CENTERPIECES.map((item) => {
                   const isSelected = selectedCenterpiece === item.code;
                   return (
@@ -231,122 +243,128 @@ export function StudioControlPanel({
                       key={item.code}
                       type="button"
                       onClick={() => setSelectedCenterpiece(item.code)}
-                      className={`w-full text-left px-3 py-2.5 border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                      className={`py-2.5 px-1 border text-center transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[#111111] text-[#F8F8F6] border-[#111111]'
                           : 'bg-[#F8F8F6] text-[#111111] border-[#E2E2DC] hover:border-[#111111]'
                       }`}
                     >
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-semibold truncate">
-                          {item.label}
-                        </p>
-                        <p
-                          className={`text-[11.5px] truncate ${
-                            isSelected ? 'text-[#D4D4CE]' : 'text-[#5C5C57]'
-                          }`}
-                        >
-                          {item.colorOptions}
-                        </p>
-                      </div>
-                      <span className="font-mono text-[12.5px] font-semibold tabular-nums whitespace-nowrap shrink-0">
-                        {formatVnd(item.price)}
+                      <span className="block font-mono text-[13px] font-bold leading-none">
+                        {item.code}
+                      </span>
+                      <span
+                        className={`block text-[10.5px] mt-1 font-mono tabular-nums ${
+                          isSelected ? 'text-[#D4D4CE]' : 'text-[#5C5C57]'
+                        }`}
+                      >
+                        {item.price === 420000 ? '420K' : '480K'}
                       </span>
                     </button>
                   );
                 })}
+              </div>
 
+              {/* Active tee 1-line detail */}
+              <div className="flex items-center justify-between gap-2 px-3 py-2 bg-[#F8F8F6] border border-[#E2E2DC] text-[12px]">
+                <span className="text-[#111111] font-medium truncate">
+                  {selectedCenterpiece === 'AUTO_VISION'
+                    ? 'AI tự chọn mẫu SL1–SLD3 hợp ảnh tủ đồ nhất'
+                    : (() => {
+                        const found = MIX_MATCH_CENTERPIECES.find(
+                          (c) => c.code === selectedCenterpiece
+                        );
+                        return found
+                          ? `${found.label.replace(`${found.code} — `, '')} (${found.colorOptions})`
+                          : '';
+                      })()}
+                </span>
                 {wardrobeImage && (
                   <button
                     type="button"
-                    onClick={() => setSelectedCenterpiece('AUTO_VISION')}
-                    className={`w-full text-left px-3 py-2 border transition-colors text-[12.5px] font-medium cursor-pointer ${
-                      selectedCenterpiece === 'AUTO_VISION'
-                        ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
-                        : 'bg-white text-[#111111] border-[#E2E2DC] hover:border-[#111111]'
-                    }`}
+                    onClick={() =>
+                      setSelectedCenterpiece(
+                        selectedCenterpiece === 'AUTO_VISION'
+                          ? 'SL1'
+                          : 'AUTO_VISION'
+                      )
+                    }
+                    className="text-[11.5px] font-semibold text-[#B91C1C] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Để AI tự đề xuất mẫu SL1–SLD3 hợp nhất với ảnh tủ đồ
+                    {selectedCenterpiece === 'AUTO_VISION'
+                      ? 'Chọn thủ công'
+                      : 'Để AI chọn'}
                   </button>
                 )}
               </div>
             </div>
 
-            {/* 2. Occasion */}
+            {/* 2. Hoàn cảnh — Clean 2x2 short labels */}
             <div className="space-y-2">
-              <label className="block text-[12.5px] font-semibold text-[#111111]">
-                2. Hoàn cảnh & bối cảnh mặc thực tế
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                {MIX_MATCH_OCCASIONS.map((occ) => {
+              <span className="block text-[12.5px] font-semibold text-[#111111]">
+                2. Đi đâu?
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: 'casual-smart', short: 'Đi học / Đi làm' },
+                  { id: 'saigon-coffee', short: 'Cà phê / Dạo phố' },
+                  { id: 'concert-lookbook', short: 'Concert / Chụp ảnh' },
+                  { id: 'minimal-date', short: 'Hẹn hò tối giản' },
+                ].map((occ) => {
                   const isSelected = selectedOccasionId === occ.id;
                   return (
                     <button
                       key={occ.id}
                       type="button"
                       onClick={() => setSelectedOccasionId(occ.id)}
-                      className={`text-left p-2.5 border transition-colors cursor-pointer ${
+                      className={`py-2.5 px-3 text-[12.5px] font-medium border text-left transition-colors whitespace-nowrap truncate cursor-pointer ${
                         isSelected
                           ? 'bg-[#111111] text-[#F8F8F6] border-[#111111]'
-                          : 'bg-white text-[#111111] border-[#E2E2DC] hover:border-[#111111]'
+                          : 'bg-white text-[#222220] border-[#E2E2DC] hover:border-[#111111]'
                       }`}
                     >
-                      <p className="text-[12.5px] font-semibold leading-snug">
-                        {occ.title}
-                      </p>
-                      <p
-                        className={`text-[11px] mt-0.5 ${
-                          isSelected ? 'text-[#D4D4CE]' : 'text-[#5C5C57]'
-                        }`}
-                      >
-                        {occ.subtitle}
-                      </p>
+                      {occ.short}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* 3. Body Proportion */}
+            {/* 3. Dáng người — Clean 3-column single row */}
             <div className="space-y-2">
-              <label className="block text-[12.5px] font-semibold text-[#111111]">
-                3. Dáng người & tỉ lệ mong muốn
-              </label>
-              <div className="space-y-1.5">
-                {MIX_MATCH_PROPORTIONS.map((prop) => {
+              <span className="block text-[12.5px] font-semibold text-[#111111]">
+                3. Mục tiêu tôn dáng
+              </span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { id: 'hack-height', short: 'Hack dáng cao' },
+                  { id: 'slim-broad-shoulder', short: 'Dáng gầy' },
+                  { id: 'broad-clean-drape', short: 'Dáng đậm' },
+                ].map((prop) => {
                   const isSelected = selectedProportionId === prop.id;
                   return (
                     <button
                       key={prop.id}
                       type="button"
                       onClick={() => setSelectedProportionId(prop.id)}
-                      className={`w-full text-left px-3 py-2.5 border transition-colors cursor-pointer ${
+                      className={`py-2.5 px-2 text-[12.5px] font-medium border text-center transition-colors whitespace-nowrap truncate cursor-pointer ${
                         isSelected
                           ? 'bg-[#111111] text-[#F8F8F6] border-[#111111]'
-                          : 'bg-white text-[#111111] border-[#E2E2DC] hover:border-[#111111]'
+                          : 'bg-white text-[#222220] border-[#E2E2DC] hover:border-[#111111]'
                       }`}
                     >
-                      <p className="text-[12.5px] font-semibold leading-snug">
-                        {prop.title}
-                      </p>
-                      <p
-                        className={`text-[11.5px] mt-0.5 ${
-                          isSelected ? 'text-[#D4D4CE]' : 'text-[#5C5C57]'
-                        }`}
-                      >
-                        {prop.subtitle}
-                      </p>
+                      {prop.short}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* 4. Wardrobe Image Upload (Multimodal Vision) */}
-            <div className="space-y-2 pt-1">
-              <label className="block text-[12.5px] font-semibold text-[#111111]">
-                4. Phối với đồ có sẵn trong tủ (Tùy chọn · Vision AI)
-              </label>
+            {/* 4. Ảnh tủ đồ (Optional compact 1-row uploader) */}
+            <div className="space-y-2">
+              <span className="block text-[12.5px] font-semibold text-[#111111]">
+                4. Phối cùng đồ sẵn có{' '}
+                <span className="font-normal text-[#5C5C57]">(không bắt buộc)</span>
+              </span>
 
               <input
                 ref={fileInputRef}
@@ -357,18 +375,18 @@ export function StudioControlPanel({
               />
 
               {wardrobeImage ? (
-                <div className="flex items-center gap-3 p-2.5 bg-[#F8F8F6] border border-[#111111]">
+                <div className="flex items-center gap-3 p-2 bg-[#F8F8F6] border border-[#111111]">
                   <img
                     src={wardrobeImage.dataUrl}
                     alt="Ảnh món đồ trong tủ đã tải lên"
-                    className="w-14 h-14 object-cover border border-[#E2E2DC] shrink-0"
+                    className="w-11 h-11 object-cover border border-[#E2E2DC] shrink-0"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-[12.5px] font-semibold text-[#111111] truncate">
                       {wardrobeImage.fileName}
                     </p>
                     <p className="text-[11.5px] text-[#5C5C57]">
-                      Sẵn sàng phân tích màu sắc, chất liệu & phom dáng
+                      Đã sẵn sàng phân tích ảnh
                     </p>
                   </div>
                   <button
@@ -390,12 +408,12 @@ export function StudioControlPanel({
                   type="button"
                   disabled={isProcessingImg}
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-3.5 border border-dashed border-[#A3A39E] bg-[#F8F8F6] hover:border-[#111111] hover:bg-[#EFEFEB] text-[13px] font-medium text-[#111111] transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 border border-dashed border-[#A3A39E] bg-[#F8F8F6] hover:border-[#111111] hover:bg-[#EFEFEB] text-[12.5px] font-medium text-[#111111] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <ImagePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>
                     {isProcessingImg
-                      ? 'Đang xử lý ảnh...'
+                      ? 'Đang tải ảnh...'
                       : 'Tải ảnh quần / giày / áo khoác bạn đang có'}
                   </span>
                 </button>
@@ -409,8 +427,20 @@ export function StudioControlPanel({
             </div>
           </div>
 
-          {/* Primary Action Footer */}
-          <div className="p-4 border-t border-[#E2E2DC] bg-[#F8F8F6] shrink-0">
+          {/* Live Combo Preview + Single Clear Action Button */}
+          <div className="p-4 border-t border-[#E2E2DC] bg-[#F8F8F6] shrink-0 space-y-2.5">
+            <div className="flex items-center justify-between text-[12px] text-[#5C5C57]">
+              <span className="truncate">
+                Đang chọn:{' '}
+                <strong className="text-[#111111] font-mono">
+                  {selectedCenterpiece === 'AUTO_VISION'
+                    ? 'Tự chọn theo ảnh'
+                    : selectedCenterpiece}
+                </strong>{' '}
+                · Size {sizeCalc.recommendedSize}
+                {wardrobeImage ? ' · Có ảnh tủ đồ' : ''}
+              </span>
+            </div>
             <button
               type="button"
               onClick={handleGenerateOutfits}
